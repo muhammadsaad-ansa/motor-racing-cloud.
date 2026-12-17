@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motor Racing Cloud Hub</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui;background:#10131b;color:#f5f7ff}header{padding:20px;background:#191f2c}main{max-width:850px;margin:auto;padding:16px}.card{background:#1b2230;border:1px solid #30394b;border-radius:14px;padding:16px;margin:12px 0}input,button,select{padding:12px;border-radius:9px;border:1px solid #47536a;background:#111723;color:white;margin:4px;max-width:100%}button{background:#e85d26;border:0;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere}.status{color:#75e6a1}small{color:#aab4c8}
+</style></head><body><header><h1>🏍️ Motor Racing Cloud Hub</h1><small>Dashboard + API event bridge demo</small></header><main>
+<div class="card"><h2>Server</h2><p id="status">Memeriksa koneksi…</p><button onclick="refresh()">Refresh Status</button></div>
+<div class="card"><h2>Pemain & Follow (simulasi)</h2><input id="name" placeholder="Nama pemain"><button onclick="follow()">Simulasi Follow</button><button onclick="join()">Gabung Balapan</button></div>
+<div class="card"><h2>Gift (simulasi)</h2><select id="gift"><option>Rose</option><option>Motor Boost</option><option>TikTok Universe</option></select><button onclick="sendGift()">Kirim Gift Demo</button></div>
+<div class="card"><h2>Kontrol Balapan</h2><button onclick="race(true)">Mulai</button><button onclick="race(false)">Stop</button><button onclick="resetRace()">Reset</button></div>
+<div class="card"><h2>State Server</h2><pre id="state">-</pre></div><div class="card"><h2>Aktivitas</h2><pre id="msg">Siap.</pre></div>
+</main><script>
+async function api(url,body){let r=await fetch(url,{method:body?'POST':'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});let d=await r.json();if(!r.ok)throw Error(d.error||'Request gagal');return d}
+function player(){return document.getElementById('name').value.trim()||'Guest'}
+async function act(fn){try{let d=await fn();document.getElementById('msg').textContent=JSON.stringify(d,null,2);await refresh()}catch(e){document.getElementById('msg').textContent=e.message}}
+async function refresh(){try{let h=await api('/api/health');document.getElementById('status').innerHTML='<span class="status">Online ✓</span> — '+h.service;document.getElementById('state').textContent=JSON.stringify(await api('/api/state'),null,2)}catch(e){document.getElementById('status').textContent='Server tidak terhubung: '+e.message}}
+function follow(){act(()=>api('/api/follow',{name:player()}))}function join(){act(()=>api('/api/join',{name:player()}))}
+function sendGift(){act(()=>api('/api/gift',{name:player(),gift:document.getElementById('gift').value}))}
+function race(running){act(()=>api('/api/race',{running}))}function resetRace(){act(()=>api('/api/reset',{}))}
+refresh();setInterval(refresh,8000);
+</script></body></html>

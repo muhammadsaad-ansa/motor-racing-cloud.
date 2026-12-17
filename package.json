@@ -1,0 +1,13 @@
+{
+  "name": "tiktok-motor-racing-cloud-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-friendly motor racing demo with Express event bridge API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
